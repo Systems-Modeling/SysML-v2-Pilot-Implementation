@@ -122,12 +122,14 @@ public class TransitionUsageTest extends SysMLInteractiveTest {
 		assertSame("1. transition.target == state2", state2, transition.getTarget());
 		
 		// 2. When the processed transition is moved to the end of StateDef, its source should not change,
-		// until it is transformed again.
+		// even of re-transformed. However, since the source is represented using an implicit relationship, 
+		// it will change if the adapters are cleaned.
 		
 		List<Relationship> ownedRelationships = stateDef.getOwnedRelationship();
 		Relationship transitionOwningRelationship = transition.getOwningRelationship();
 		ownedRelationships.remove(transitionOwningRelationship);
 		ownedRelationships.add(transitionOwningRelationship);
+		ElementUtil.transformAll(stateDef, false);
 		
 		assertSame("2. transition.source == state1", state1, transition.getSource());
 		assertSame("2. transition.target == state2", state2, transition.getTarget());

@@ -68,7 +68,7 @@ public class ReferenceUsageAdapter extends UsageAdapter {
 				}
 			}
 		} else if (type instanceof SuccessionAsUsage succession) {
-			EList<Feature> ends = ((SuccessionAsUsage)type).getOwnedEndFeature();
+			EList<Feature> ends = succession.getOwnedEndFeature();
 			int i = ends.indexOf(target);
 			if (i < 2 && target.getOwnedReferenceSubsetting() == null && 
 					!TypeUtil.isImplicitSpecializationDeclaredFor(target, SysMLPackage.eINSTANCE.getReferenceSubsetting())) {

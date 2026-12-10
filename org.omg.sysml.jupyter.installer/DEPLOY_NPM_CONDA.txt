@@ -1,0 +1,18 @@
+Packages
+- Download
+  - jupyter-sysml-kernel-x.y.z.zip
+  - jupyterlab-sysml-x.y.z.tgz
+- Add to release notes
+NPM
+- login npm <user name>
+- publish npm jupyterlab-sysml-x.y.z.tgz
+
+Conda
+(Clone jupyter-sysml-kernel-feedstock)
+- Update jupyter-sysml-kernel-feedstock/recipe/meta.yaml
+  - Only update semver, calver and sha256 (MacOS: shasum -a 256)
+- Commit and push 
+- Create PR
+- When checks finish, merge PR
+- Sync cloned repository
+- Pull

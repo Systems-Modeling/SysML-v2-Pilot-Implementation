@@ -53,7 +53,7 @@ public class ReferenceUsageAdapter extends UsageAdapter {
 	 * @satisfies checkTransitionUsageSuccessionSourceSpecialization
 	 */
 	@Override
-	public void addImplicitGeneralTypes(boolean isComputeImplicitGeneralTypes) {		
+	public void addImplicitGeneralTypes(boolean isComputeImplicitGeneralTypes) {
 		ReferenceUsage target = getTarget();
 		Type type = target.getOwningType();
 		if (type instanceof TransitionUsage) {
@@ -68,14 +68,17 @@ public class ReferenceUsageAdapter extends UsageAdapter {
 				}
 			}
 		} else if (type instanceof SuccessionAsUsage) {
-			// checkTransitionUsageSuccessionSourceSpecialization (it type is the succession of a Transition)
+			// checkTransitionUsageSuccessionSourceSpecialization (if type is the succession of a Transition)
 			EList<Feature> ends = ((SuccessionAsUsage)type).getOwnedEndFeature();
 			int i = ends.indexOf(target);
+			// For a ReferenceUsage that is an end of a SuccessionAsUsage, check if it has a ReferenceSubsetting.
 			if (i < 2 && target.getOwnedReferenceSubsetting() == null && 
 					!TypeUtil.isImplicitSpecializationDeclaredFor(target, SysMLPackage.eINSTANCE.getReferenceSubsetting())) {
 				if (i == 0) {
+					// Compute the ReferencedFeature of a source end.
 					Feature sourceFeature = UsageUtil.getSourceFeature((SuccessionAsUsage)type);
 					if (sourceFeature == null) {
+						// If the sourceFeature cannot be computed, ensure that this can be re-tried later.
 						isComputeImplicitGeneralTypes = true;
 					} else {
 						TypeUtil.addImplicitGeneralTypeTo(target,
@@ -83,8 +86,10 @@ public class ReferenceUsageAdapter extends UsageAdapter {
 								sourceFeature);
 					}
 				} else if (i == 1) {
+					// Compute the ReferencedFeature of a target end.
 					Feature targetFeature = UsageUtil.getTargetFeature((SuccessionAsUsage)type);
 					if (targetFeature == null) {
+						// If the sourceFeature cannot be computed, ensure that this can be re-tried later.
 						isComputeImplicitGeneralTypes = true;
 					} else {
 						TypeUtil.addImplicitGeneralTypeTo(target,

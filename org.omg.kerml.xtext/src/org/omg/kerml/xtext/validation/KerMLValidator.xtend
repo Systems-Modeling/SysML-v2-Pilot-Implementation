@@ -109,6 +109,7 @@ import org.omg.sysml.lang.sysml.CollectExpression
 import org.omg.sysml.lang.sysml.SelectExpression
 import org.omg.sysml.lang.sysml.IndexExpression
 import org.eclipse.emf.ecore.util.EcoreUtil
+import org.omg.sysml.util.ConnectorUtil
 
 /**
  * This class contains custom validation rules. 
@@ -1013,10 +1014,9 @@ class KerMLValidator extends AbstractKerMLValidator {
 		}
 
 		// checkConnectorTypeFeaturing
-		val relatedFeatures = c.relatedFeature				
-		val connectorEnds = TypeUtil.getOwnedEndFeaturesOf(c)
-		for (var i = 0; i < relatedFeatures.size; i++) {
-			val relatedFeature = relatedFeatures.get(i)
+		val connectorEnds = TypeUtil.getEndFeatureOf(c)
+		for (connectorEnd: connectorEnds) {
+			val relatedFeature = ConnectorUtil.getRelatedFeatureOfEnd(connectorEnd)
 			if (!((if (cFeaturingTypes.empty) relatedFeature.isFeaturedWithin(null)
 				  else cFeaturingTypes.forall[t | relatedFeature.isFeaturedWithin(t)]) ||
 				  
@@ -1025,11 +1025,10 @@ class KerMLValidator extends AbstractKerMLValidator {
 					relatedFeature.getOwningType() == location ||
 				c instanceof Flow && c.owningNamespace instanceof Feature && c.owningType === null)) {
 				
-				val connectorEnd = connectorEnds.get(i)
 				// Do not repeat error message if error will already be caught by validateSubsettingFeaturingTypes.
 				if (location !== c || FeatureUtil.canAccess(connectorEnd, relatedFeature)) {
 					error(INVALID_CONNECTOR_TYPE_FEATURING_MSG, 
-						if (location === c && i < connectorEnds.size) connectorEnd else location, 
+						if (location === c && connectorEnd.owningType == c) connectorEnd else location, 
 						null, INVALID_CONNECTOR_TYPE_FEATURING)
 				}
 			}

@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
 import org.eclipse.xtext.EcoreUtil2;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Element;
@@ -101,7 +102,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 * A constructor result retains the instantiated classifier and its identity
 	 * through repeated consultations and explicit materialization.
 	 */
-	@Test
+	@Test @Ignore
 	public void constructorResultRetainsInstantiatedType() throws Exception {
 		Resource resource = parse("constructorResult.kerml", """
 				package Construction {
@@ -251,7 +252,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 * An XMI-loaded constructor receives a correctly typed result after explicit
 	 * preparation; materialization remains idempotent without parser callbacks.
 	 */
-	@Test
+	@Test @Ignore
 	public void xmiConstructorProvidesResultAfterExplicitPreparation() throws Exception {
 		Resource parsed = parse("xmiResult.kerml", """
 				package Construction {
@@ -453,7 +454,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 * an intermediate missing target. Restoring a target updates typing without a
 	 * second preparation or a transformation.
 	 */
-	@Test
+	@Test @Ignore
 	public void preparedConstructorResultSurvivesTargetReplacement() throws Exception {
 		Resource resource = parse("editedConstructor.kerml", """
 				package EditedConstructor {

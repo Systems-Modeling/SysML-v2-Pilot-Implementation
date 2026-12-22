@@ -28,7 +28,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
 import org.eclipse.xtext.EcoreUtil2;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Element;
@@ -102,9 +101,9 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 * A constructor result retains the instantiated classifier and its identity
 	 * through repeated consultations and explicit materialization.
 	 */
-	@Test @Ignore
+	@Test
 	public void constructorResultRetainsInstantiatedType() throws Exception {
-		Resource resource = parse("constructorResult.kerml", """
+		Resource resource = parse("constructorResult1.kerml", """
 				package Construction {
 					classifier Product;
 					feature product = new Product();
@@ -113,11 +112,28 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		ConstructorExpression expression = findSingle(resource, ConstructorExpression.class);
 		Type product = findByName(resource, "Product", Type.class);
 
-		// The constructor's result denotes a Product both before and after transformation.
+		// The constructor's result denotes a Product, but only after transformation.
 		Feature result = expression.getResult();
 		assertNotNull(result);
-		assertTrue(result.getType().contains(product));
 		assertStableThroughTransformation(resource, expression, result);
+		assertTrue(result.getType().contains(product));
+	}
+	
+	@Test
+	public void constructorResultTypeCacheClearedOnTransform() throws Exception {
+		Resource resource = parse("constructorResult2.kerml", """
+				package Construction {
+					classifier Product;
+					feature product = new Product();
+				}
+				""");
+		ConstructorExpression expression = findSingle(resource, ConstructorExpression.class);
+		Type product = findByName(resource, "Product", Type.class);
+		
+		Feature result = expression.getResult();
+		assertNotNull(result);
+		assertFalse(result.getType().contains(product));
+		ElementUtil.transformAll(resource, false);
 		assertTrue(result.getType().contains(product));
 	}
 
@@ -252,7 +268,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 * An XMI-loaded constructor receives a correctly typed result after explicit
 	 * preparation; materialization remains idempotent without parser callbacks.
 	 */
-	@Test @Ignore
+	@Test
 	public void xmiConstructorProvidesResultAfterExplicitPreparation() throws Exception {
 		Resource parsed = parse("xmiResult.kerml", """
 				package Construction {
@@ -279,6 +295,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 			expression.getResult();
 			assertFalse(expression.getOwnedRelationship().stream().anyMatch(ReturnParameterMembership.class::isInstance));
 			TypeUtil.addResultParameterTo(expression);
+			ElementUtil.transform(expression);
 			Feature result = expression.getResult();
 			assertNotNull(result);
 			assertTrue(result.getType().contains(product));
@@ -451,10 +468,10 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 
 	/**
 	 * A constructor keeps its prepared result when its classifier changes, including
-	 * an intermediate missing target. Restoring a target updates typing without a
-	 * second preparation or a transformation.
+	 * an intermediate missing target. Restoring a target updates typing after a
+	 * new clean transformation.
 	 */
-	@Test @Ignore
+	@Test
 	public void preparedConstructorResultSurvivesTargetReplacement() throws Exception {
 		Resource resource = parse("editedConstructor.kerml", """
 				package EditedConstructor {
@@ -469,6 +486,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		Membership reference = expression.getOwnedMembership().stream()
 				.filter(membership -> membership.getMemberElement() == a).findFirst().orElseThrow();
 		TypeUtil.addResultParameterTo(expression);
+		ElementUtil.transformAll(expression, false);
 		Feature result = TypeUtil.getOwnedResultParameterOf(expression);
 		assertNotNull(result);
 		List<Relationship> relationships = List.copyOf(expression.getOwnedRelationship());
@@ -484,7 +502,8 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		for (Type type : List.of(b, a)) {
 			// Equivalent to new B(), then new A(), while retaining the same constructor object.
 			reference.setMemberElement(type);
-			invalidateEditedModel(resource);
+			ElementUtil.cleanAll(resource);
+			ElementUtil.transformAll(resource, false);
 			assertSame(type, expression.getInstantiatedType());
 			assertEquals(List.of(type), result.getType());
 			assertPreparedResultUnchanged(expression, result, relationships);

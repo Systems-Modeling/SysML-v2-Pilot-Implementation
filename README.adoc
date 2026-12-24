@@ -1,6 +1,6 @@
 = SysML v2 Pilot Implementation Protoyping
 
-This software is licensed under the Eclipse Public License. See the files LICENSE and LICENSE-GPL.
+This software is licensed under the Eclipse Public License. See the file LICENSE.
 
 == Installation Instructions
 

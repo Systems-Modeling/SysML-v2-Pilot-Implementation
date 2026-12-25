@@ -25,6 +25,7 @@ import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.FeatureChainExpression;
 import org.omg.sysml.lang.sysml.FeatureDirectionKind;
 import org.omg.sysml.lang.sysml.SysMLPackage;
+import org.omg.sysml.util.ElementUtil;
 import org.omg.sysml.util.FeatureUtil;
 import org.omg.sysml.util.ImplicitGeneralizationMap;
 import org.omg.sysml.util.TypeUtil;
@@ -56,6 +57,8 @@ public class FeatureChainExpressionAdapter extends OperatorExpressionAdapter {
 				TypeUtil.addImplicitGeneralTypeTo(result,
 						SysMLPackage.eINSTANCE.getSubsetting(), 
 							FeatureUtil.chainFeatures(sourceParameter, sourceTarget));
+				// Note: Clear type cache.
+				ElementUtil.clearCachesOf(result);
 			}
 		}
 	}

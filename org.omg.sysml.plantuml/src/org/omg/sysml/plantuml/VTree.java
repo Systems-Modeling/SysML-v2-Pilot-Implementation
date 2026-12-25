@@ -118,10 +118,14 @@ public class VTree extends VStructure {
         addRel(u, vm, null);
     	if (checkVisited(u)) return "";
 
+        String stereo;
         String style = styleString(u);
-        style = "<<variant>>\\n" + style;
-
-        addPUMLLine(u, "comp usage ", name, style);
+        if (style.isEmpty()) {
+            stereo = "<<variant>>";
+        } else {
+            stereo = "<<variant>>\\n" + style;
+        }
+        addPUMLLine(u, "comp usage ", name, stereo);
         process(new VCompartment(this), u);
 
         return "";

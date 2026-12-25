@@ -24,6 +24,7 @@ import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.SysMLPackage;
 import org.omg.sysml.lang.sysml.Type;
+import org.omg.sysml.util.ElementUtil;
 import org.omg.sysml.util.TypeUtil;
 
 public class ConstructorExpressionAdapter extends InstantiationExpressionAdapter {
@@ -53,6 +54,8 @@ public class ConstructorExpressionAdapter extends InstantiationExpressionAdapter
 				} else {
 					TypeUtil.addImplicitGeneralTypeTo(result, SysMLPackage.eINSTANCE.getFeatureTyping(), instantiatedType);
 				}
+				// Note: Clear type cache.
+				ElementUtil.clearCachesOf(result);
 			}
 		}
 	}

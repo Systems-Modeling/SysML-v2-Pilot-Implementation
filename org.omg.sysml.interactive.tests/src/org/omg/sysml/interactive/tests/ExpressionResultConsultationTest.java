@@ -33,6 +33,7 @@ import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Element;
 import org.omg.sysml.lang.sysml.Expression;
 import org.omg.sysml.lang.sysml.Feature;
+import org.omg.sysml.lang.sysml.FeatureChainExpression;
 import org.omg.sysml.lang.sysml.FeatureDirectionKind;
 import org.omg.sysml.lang.sysml.FeatureReferenceExpression;
 import org.omg.sysml.lang.sysml.IndexExpression;
@@ -66,6 +67,16 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 			throw new AssertionError("Missing " + kind.getSimpleName());
 		}
 		return found;
+	}
+
+	private static <T> T findFirst(Resource resource, Class<T> kind) {
+		for (var contents = resource.getAllContents(); contents.hasNext();) {
+			var object = contents.next();
+			if (kind.isInstance(object)) {
+				return kind.cast(object);
+			}
+		}
+		throw new AssertionError("Missing " + kind.getSimpleName());
 	}
 
 	/**
@@ -103,7 +114,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 	 */
 	@Test
 	public void constructorResultRetainsInstantiatedType() throws Exception {
-		Resource resource = parse("constructorResult1.kerml", """
+		Resource resource = parse("constructorResult.kerml", """
 				package Construction {
 					classifier Product;
 					feature product = new Product();
@@ -119,22 +130,40 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		assertTrue(result.getType().contains(product));
 	}
 	
+	/**
+	 * An expression result with an implied specialization do not retain a stale result type value
+	 * after the expression is transformed.
+	 */
 	@Test
-	public void constructorResultTypeCacheClearedOnTransform() throws Exception {
-		Resource resource = parse("constructorResult2.kerml", """
-				package Construction {
-					classifier Product;
-					feature product = new Product();
+	public void expressionResultTypeUpdatedOnTransform() throws Exception {
+		Resource resource = parse("expressionResult.kerml", """
+				package ExpressionResult {
+				    behavior B;
+					classifier C {
+					    feature x : X;
+					}
+					classifier X;
+				    feature b = B();
+					feature c = new C();
+					feature d = c;
+					feature e = c.x;
 				}
 				""");
-		ConstructorExpression expression = findSingle(resource, ConstructorExpression.class);
-		Type product = findByName(resource, "Product", Type.class);
-		
+
+		checkExpressionResultTypeCaching(resource, InvocationExpression.class, "B");
+		checkExpressionResultTypeCaching(resource, ConstructorExpression.class, "C");
+		checkExpressionResultTypeCaching(resource, FeatureReferenceExpression.class, "C");
+		checkExpressionResultTypeCaching(resource, FeatureChainExpression.class, "X");
+	}
+	
+	protected <T extends Expression> void checkExpressionResultTypeCaching(Resource resource, Class<T> kind, String typeName) {
+		Expression expression = findFirst(resource, kind);		
+		Type type = findByName(resource, typeName, Type.class);
 		Feature result = expression.getResult();
 		assertNotNull(result);
-		assertFalse(result.getType().contains(product));
-		ElementUtil.transformAll(resource, false);
-		assertTrue(result.getType().contains(product));
+		assertFalse(result.getType().contains(type));
+		ElementUtil.transform(expression);
+		assertTrue(result.getType().contains(type));
 	}
 
 	/**
@@ -347,6 +376,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		}
 		Expression literal = findSingle(resource, org.omg.sysml.lang.sysml.LiteralInteger.class);
 		assertFalse(literal.getOwnedRelationship().stream().anyMatch(ReturnParameterMembership.class::isInstance));
+		ElementUtil.transform(literal);
 		assertNotNull(literal.getResult());
 	}
 

@@ -26,6 +26,7 @@ import org.omg.sysml.lang.sysml.Expression;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.FeatureReferenceExpression;
 import org.omg.sysml.lang.sysml.SysMLPackage;
+import org.omg.sysml.util.ElementUtil;
 import org.omg.sysml.util.ExpressionUtil;
 import org.omg.sysml.util.TypeUtil;
 
@@ -81,6 +82,8 @@ public class FeatureReferenceExpressionAdapter extends ExpressionAdapter {
 		if (result != null && referent instanceof Feature) {
 			TypeUtil.addImplicitGeneralTypeTo(result,
 					SysMLPackage.eINSTANCE.getSubsetting(), (Feature)referent);
+			// Note: Clear type cache.
+			ElementUtil.clearCachesOf(result);
 		}
 	}
 	

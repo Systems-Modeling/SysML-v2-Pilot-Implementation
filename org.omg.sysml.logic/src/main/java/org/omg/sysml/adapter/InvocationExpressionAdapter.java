@@ -27,6 +27,7 @@ import org.omg.sysml.lang.sysml.Function;
 import org.omg.sysml.lang.sysml.InvocationExpression;
 import org.omg.sysml.lang.sysml.SysMLPackage;
 import org.omg.sysml.lang.sysml.Type;
+import org.omg.sysml.util.ElementUtil;
 import org.omg.sysml.util.OperandEList;
 import org.omg.sysml.util.TypeUtil;
 
@@ -110,6 +111,8 @@ public class InvocationExpressionAdapter extends InstantiationExpressionAdapter 
 				} else {
 					TypeUtil.addImplicitGeneralTypeTo(result, SysMLPackage.eINSTANCE.getFeatureTyping(), instantiatedType);
 				}
+				// Note: Clear type cache.
+				ElementUtil.clearCachesOf(result);
 			}
 		}
 	}

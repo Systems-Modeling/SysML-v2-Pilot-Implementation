@@ -50,13 +50,7 @@ public class VComposite extends VMixed {
       null,
      "skinparam ranksep 10\n"
      + "skinparam rectangle {\n backgroundColor<<block>> LightGreen\n}\n",
-     new StyleSwitch(null, new StyleStereotypeSwitch() {
-         @Override
-         public String casePartUsage(PartUsage object) {
-             /* Do not show stereotype for PartUsages */
-             return " ";
-         }
-     }));
+     null);
 
     @Override 
     protected SysML2PlantUMLStyle getStyle() {

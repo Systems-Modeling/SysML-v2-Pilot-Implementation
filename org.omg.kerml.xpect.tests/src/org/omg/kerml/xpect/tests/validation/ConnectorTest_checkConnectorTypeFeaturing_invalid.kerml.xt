@@ -1,0 +1,35 @@
+//* 
+XPECT_SETUP org.omg.kerml.xpect.tests.parsing.KerMLParsingTest
+	ResourceSet {
+		ThisFile {}
+		File {from ="/library/Base.kerml"}
+		File {from ="/library/Links.kerml"}
+		File {from ="/library/Occurrences.kerml"}
+	}
+	Workspace {
+		JavaProject {
+			SrcFolder {
+				ThisFile {}
+				File {from ="/library/Base.kerml"}
+				File {from ="/library/Links.kerml"}
+				File {from ="/library/Occurrences.kerml"}
+			}
+		}
+	}
+END_SETUP 
+*/
+
+package ConnectorTest_checkConnectorTypeFeaturing_invalid {
+   class Assembly {
+        feature f1;
+        feature f2;
+        connector c1 from f1 to f2;
+        feature f3 {
+        	//* XPECT errors ---
+        	    "Must be an accessible feature (use dot notation for nesting)" at "connector c2 :> c1;"
+         	    "Must be an accessible feature (use dot notation for nesting)" at "connector c2 :> c1;"
+         	    --- */
+        	connector c2 :> c1; // This is nested and so fails the check.
+        }
+    } 
+}

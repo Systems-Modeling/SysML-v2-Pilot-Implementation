@@ -1,6 +1,6 @@
 /*******************************************************************************
  * SysML 2 Pilot Implementation
- * Copyright (c) 2021-2025 Model Driven Solutions, Inc.
+ * Copyright (c) 2021-2026 Model Driven Solutions, Inc.
  *    
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the Eclipse Public License as published by
@@ -53,10 +53,6 @@ public class NamespaceUtil {
 	}
 	
 	// Membership
-	
-	public static void addAdditionalMembersTo(Namespace namespace) {
-		getNamespaceAdapter(namespace).addAdditionalMembers();
-	}
 	
 	public static Stream<Element> getOwnedMembersOf(Namespace namespace) {
 		return namespace.getOwnedMembership().stream().

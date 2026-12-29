@@ -25,7 +25,6 @@ package org.omg.sysml.interactive.tests;
 
 import static org.junit.Assert.assertTrue;
 
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 
@@ -62,7 +61,7 @@ public abstract class SysMLInteractiveTest {
 	public static SysMLInteractive createSysMLInteractiveInstance() {
 		SysMLInteractive instance = SysMLInteractive.createInstance();
 		instance.setVerbose(false);
-		instance.loadLibrary(Path.of(getLibraryPath()).toAbsolutePath().toString());
+		instance.loadLibrary(getLibraryPath());
 		return instance;
 	}
 	
@@ -89,7 +88,7 @@ public abstract class SysMLInteractiveTest {
 	}
 
 	protected Resource parse(String name, String text) throws Exception {
-		SysMLInteractive interactive = SysMLInteractive.getInstance();
+		SysMLInteractive interactive = getSysMLInteractiveInstance();
 		interactive.setResource(name);
 		interactive.parse(text);
 		Element rootElement = interactive.getRootElement();

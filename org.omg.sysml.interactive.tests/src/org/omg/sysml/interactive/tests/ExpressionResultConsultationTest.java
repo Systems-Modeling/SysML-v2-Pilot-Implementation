@@ -33,6 +33,7 @@ import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Element;
 import org.omg.sysml.lang.sysml.Expression;
 import org.omg.sysml.lang.sysml.Feature;
+import org.omg.sysml.lang.sysml.FeatureChainExpression;
 import org.omg.sysml.lang.sysml.FeatureDirectionKind;
 import org.omg.sysml.lang.sysml.FeatureReferenceExpression;
 import org.omg.sysml.lang.sysml.IndexExpression;
@@ -66,6 +67,16 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 			throw new AssertionError("Missing " + kind.getSimpleName());
 		}
 		return found;
+	}
+
+	private static <T> T findFirst(Resource resource, Class<T> kind) {
+		for (var contents = resource.getAllContents(); contents.hasNext();) {
+			var object = contents.next();
+			if (kind.isInstance(object)) {
+				return kind.cast(object);
+			}
+		}
+		throw new AssertionError("Missing " + kind.getSimpleName());
 	}
 
 	/**
@@ -112,12 +123,47 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		ConstructorExpression expression = findSingle(resource, ConstructorExpression.class);
 		Type product = findByName(resource, "Product", Type.class);
 
-		// The constructor's result denotes a Product both before and after transformation.
+		// The constructor's result denotes a Product, but only after transformation.
 		Feature result = expression.getResult();
 		assertNotNull(result);
-		assertTrue(result.getType().contains(product));
 		assertStableThroughTransformation(resource, expression, result);
 		assertTrue(result.getType().contains(product));
+	}
+	
+	/**
+	 * An expression result with an implied specialization do not retain a stale result type value
+	 * after the expression is transformed.
+	 */
+	@Test
+	public void expressionResultTypeUpdatedOnTransform() throws Exception {
+		Resource resource = parse("expressionResult.kerml", """
+				package ExpressionResult {
+				    behavior B;
+					classifier C {
+					    feature x : X;
+					}
+					classifier X;
+				    feature b = B();
+					feature c = new C();
+					feature d = c;
+					feature e = c.x;
+				}
+				""");
+
+		checkExpressionResultTypeCaching(resource, InvocationExpression.class, "B");
+		checkExpressionResultTypeCaching(resource, ConstructorExpression.class, "C");
+		checkExpressionResultTypeCaching(resource, FeatureReferenceExpression.class, "C");
+		checkExpressionResultTypeCaching(resource, FeatureChainExpression.class, "X");
+	}
+	
+	protected <T extends Expression> void checkExpressionResultTypeCaching(Resource resource, Class<T> kind, String typeName) {
+		Expression expression = findFirst(resource, kind);		
+		Type type = findByName(resource, typeName, Type.class);
+		Feature result = expression.getResult();
+		assertNotNull(result);
+		assertFalse(result.getType().contains(type));
+		ElementUtil.transform(expression);
+		assertTrue(result.getType().contains(type));
 	}
 
 	/**
@@ -278,6 +324,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 			expression.getResult();
 			assertFalse(expression.getOwnedRelationship().stream().anyMatch(ReturnParameterMembership.class::isInstance));
 			TypeUtil.addResultParameterTo(expression);
+			ElementUtil.transform(expression);
 			Feature result = expression.getResult();
 			assertNotNull(result);
 			assertTrue(result.getType().contains(product));
@@ -329,6 +376,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		}
 		Expression literal = findSingle(resource, org.omg.sysml.lang.sysml.LiteralInteger.class);
 		assertFalse(literal.getOwnedRelationship().stream().anyMatch(ReturnParameterMembership.class::isInstance));
+		ElementUtil.transform(literal);
 		assertNotNull(literal.getResult());
 	}
 
@@ -450,8 +498,8 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 
 	/**
 	 * A constructor keeps its prepared result when its classifier changes, including
-	 * an intermediate missing target. Restoring a target updates typing without a
-	 * second preparation or a transformation.
+	 * an intermediate missing target. Restoring a target updates typing after a
+	 * new clean transformation.
 	 */
 	@Test
 	public void preparedConstructorResultSurvivesTargetReplacement() throws Exception {
@@ -468,6 +516,7 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		Membership reference = expression.getOwnedMembership().stream()
 				.filter(membership -> membership.getMemberElement() == a).findFirst().orElseThrow();
 		TypeUtil.addResultParameterTo(expression);
+		ElementUtil.transformAll(expression, false);
 		Feature result = TypeUtil.getOwnedResultParameterOf(expression);
 		assertNotNull(result);
 		List<Relationship> relationships = List.copyOf(expression.getOwnedRelationship());
@@ -483,7 +532,8 @@ public class ExpressionResultConsultationTest extends SysMLInteractiveTest {
 		for (Type type : List.of(b, a)) {
 			// Equivalent to new B(), then new A(), while retaining the same constructor object.
 			reference.setMemberElement(type);
-			invalidateEditedModel(resource);
+			ElementUtil.cleanAll(resource);
+			ElementUtil.transformAll(resource, false);
 			assertSame(type, expression.getInstantiatedType());
 			assertEquals(List.of(type), result.getType());
 			assertPreparedResultUnchanged(expression, result, relationships);

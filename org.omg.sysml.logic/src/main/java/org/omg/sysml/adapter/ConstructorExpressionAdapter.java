@@ -1,6 +1,6 @@
 /*******************************************************************************
  * SysML 2 Pilot Implementation
- * Copyright (c) 2025 Model Driven Solutions, Inc.
+ * Copyright (c) 2025, 2026 Model Driven Solutions, Inc.
  *    
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the Eclipse Public License as published by
@@ -24,6 +24,7 @@ import org.omg.sysml.lang.sysml.ConstructorExpression;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.SysMLPackage;
 import org.omg.sysml.lang.sysml.Type;
+import org.omg.sysml.util.ElementUtil;
 import org.omg.sysml.util.TypeUtil;
 
 public class ConstructorExpressionAdapter extends InstantiationExpressionAdapter {
@@ -53,13 +54,16 @@ public class ConstructorExpressionAdapter extends InstantiationExpressionAdapter
 				} else {
 					TypeUtil.addImplicitGeneralTypeTo(result, SysMLPackage.eINSTANCE.getFeatureTyping(), instantiatedType);
 				}
+				// Note: Clear type cache.
+				ElementUtil.clearCachesOf(result);
 			}
 		}
 	}
 		
 	@Override
-	public void addAdditionalMembers() {
+	public void doTransform() {
 		addResultTyping();
+		super.doTransform();
 	}
 	
 }

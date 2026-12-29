@@ -157,15 +157,4 @@ public class NamespaceAdapter extends ElementAdapter {
 		importedMembership = null;
 	}
 	
-	// Transformation
-	
-	public void addAdditionalMembers() {
-	}
-	
-	@Override
-	public void doTransform() {
-		addAdditionalMembers();
-		super.doTransform();
-	}
-	
 }

@@ -29,18 +29,17 @@ import java.util.List;
 import java.util.Set;
 
 import org.omg.sysml.lang.sysml.Connector;
+import org.omg.sysml.lang.sysml.Definition;
 import org.omg.sysml.lang.sysml.Element;
 import org.omg.sysml.lang.sysml.Feature;
 import org.omg.sysml.lang.sysml.FeatureDirectionKind;
-import org.omg.sysml.lang.sysml.PartDefinition;
-import org.omg.sysml.lang.sysml.PartUsage;
 import org.omg.sysml.lang.sysml.PortUsage;
 import org.omg.sysml.lang.sysml.ReferenceUsage;
+import org.omg.sysml.lang.sysml.RequirementDefinition;
+import org.omg.sysml.lang.sysml.RequirementUsage;
 import org.omg.sysml.lang.sysml.Succession;
 import org.omg.sysml.lang.sysml.Type;
 import org.omg.sysml.lang.sysml.Usage;
-import org.omg.sysml.plantuml.SysML2PlantUMLStyle.StyleStereotypeSwitch;
-import org.omg.sysml.plantuml.SysML2PlantUMLStyle.StyleSwitch;
 import org.omg.sysml.util.TypeUtil;
 
 public class VComposite extends VMixed {
@@ -80,14 +79,26 @@ public class VComposite extends VMixed {
     }
 
 	@Override
-    public String casePartDefinition(PartDefinition pd) {
-        addType(pd, "rec def ");
+    public String caseRequirementUsage(RequirementUsage ru) {
+        // This is needed since VTree overrides caseRequirementUsage().
+        return caseUsage(ru);
+    }
+
+	@Override
+    public String caseDefinition(Definition d) {
+        addType(d, "rec def ");
 
         VComposite vc = new VComposite(this);
-        vc.traverse(pd);
+        vc.traverse(d);
         vc.closeBlock();
 
         return "";
+    }
+
+	@Override
+    public String caseRequirementDefinition(RequirementDefinition pd) {
+        // This is needed since VTree overrides caseRequirementDefinition().
+        return caseDefinition(pd);
     }
 
     @Override
